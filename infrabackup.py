@@ -187,6 +187,39 @@ def commit_output() -> None:
 
 
 # ---------------------------------------------------------------------------
+# notify_pending
+# ---------------------------------------------------------------------------
+def notify_pending() -> None:
+    """Notifie (bureau + terminal) si le repo de sortie a des modifications non commitées."""
+    if runner.DRY_RUN or not (OUTPUT_DIR / ".git").exists():
+        return
+
+    status = subprocess.run(
+        ["git", "status", "--porcelain"],
+        check=False,
+        cwd=OUTPUT_DIR,
+        capture_output=True,
+        text=True,
+    )
+    lines = status.stdout.splitlines()
+    if not lines:
+        print("\n→ Aucune modification en attente dans backup/.")
+        return
+
+    # Machines concernées = premier niveau du chemin (ex. "pc-fixe/reports/x.txt" → "pc-fixe")
+    machines = sorted({line[3:].strip('"').split("/")[0] for line in lines})
+    message = f"{len(lines)} fichier(s) modifié(s) : {', '.join(machines)}\nÀ valider dans {OUTPUT_DIR}"
+    print(f"\n→ Modifications en attente — {message}")
+    try:
+        subprocess.run(
+            ["notify-send", "-a", "InfraBackup", "-i", "drive-harddisk", "InfraBackup", message],
+            check=False,
+        )
+    except FileNotFoundError:
+        pass
+
+
+# ---------------------------------------------------------------------------
 # Point d'entrée
 # ---------------------------------------------------------------------------
 def main() -> None:
@@ -226,6 +259,7 @@ def main() -> None:
         _ = process_machine(conf_file)
 
     # commit_output()
+    notify_pending()
 
 
 if __name__ == "__main__":

@@ -13,6 +13,19 @@ Execution à blanc
 python infrabackup.py --dry-run
 ```
 
+## Lancement automatique
+
+`install.sh` installe un timer systemd utilisateur qui lance la sauvegarde une fois par jour
+(rattrapée au démarrage suivant si le PC était éteint). Aucun commit automatique : en fin
+d'exécution, manuelle ou automatique, une notification signale les modifications en attente dans
+`backup/`, à relire puis commiter à la main.
+
+```bash
+systemctl --user list-timers infrabackup.timer   # prochaine exécution
+systemctl --user start infrabackup.service       # lancement immédiat
+journalctl --user -u infrabackup                 # logs
+```
+
 ---
 
 ## Concept
