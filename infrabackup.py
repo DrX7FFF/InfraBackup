@@ -20,6 +20,7 @@ from tools import runner
 from tools.catalog import run_tools
 from tools.files import run_files
 from tools.git_watch import run_git_watch
+from tools.http import run_http
 from tools.reports import run_reports
 from tools.secrets import run_secrets
 from tools.ssh import check_ssh
@@ -28,6 +29,9 @@ SCRIPT_DIR   = Path(__file__).parent
 # OUTPUT_DIR   = SCRIPT_DIR / "output"
 OUTPUT_DIR   = Path('/home/moi/backup')
 CONFIG_DIR   = OUTPUT_DIR
+
+# Clés dont les modules nécessitent SSH (ou l'exécution locale)
+SSH_KEYS = ("include", "secrets", "reports", "tools", "git_repos")
 
 
 # ---------------------------------------------------------------------------
@@ -95,11 +99,27 @@ class _Tee(io.StringIO):
 
 def run_modules(cfg: dict, name: str, host: str, user: str, machine_output: Path) -> bool:
     """Exécute tous les modules pour une machine."""
-    # Vérifie la connectivité
-    if not check_ssh(host, user):
-        print(f"[ERROR] Impossible de joindre {host} — machine ignorée", file=sys.stderr)
-        return False
+    ok = True
 
+    # Modules SSH : aucun n'est exécuté si la connexion échoue
+    if any(cfg.get(key) for key in SSH_KEYS):
+        if check_ssh(host, user):
+            run_ssh_modules(cfg, name, host, user, machine_output)
+        else:
+            print(f"[ERROR] Impossible de joindre {host} en SSH — modules SSH ignorés", file=sys.stderr)
+            ok = False
+
+    # Module HTTP (indépendant de SSH)
+    http = cfg.get("http", [])
+    if http:
+        print("[http]")
+        run_http(host, cfg.get("http_port", 80), machine_output, http)
+
+    return ok
+
+
+def run_ssh_modules(cfg: dict, name: str, host: str, user: str, machine_output: Path) -> None:
+    """Exécute les modules qui nécessitent SSH (ou l'exécution locale)."""
     # Module fichiers
     include = cfg.get("include", [])
     exclude = cfg.get("exclude", [])
@@ -140,8 +160,6 @@ def run_modules(cfg: dict, name: str, host: str, user: str, machine_output: Path
         has_issues = run_git_watch(host, user, machine_output, git_repos)
         if has_issues:
             print(f"[WARN] Des repos Git ont des modifications en attente sur {name}", file=sys.stderr)
-
-    return True
 
 
 # ---------------------------------------------------------------------------

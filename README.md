@@ -103,6 +103,12 @@ au chemin du dépôt `backup` sur la machine qui exécute l'application.
 | `files` | `tools/files.py` — copie les fichiers via rsync |
 | `reports` | `tools/reports.py` — exécute les commandes et sauvegarde la sortie |
 | `git_repos` | `tools/git_watch.py` — vérifie l'état de chaque repo Git |
+| `http` | `tools/http.py` — télécharge les fichiers par HTTP |
+
+Les modules `include`, `secrets`, `reports`, `tools` et `git_repos` nécessitent SSH : si au moins
+une de ces clés est définie, la connexion SSH est vérifiée au préalable et, en cas d'échec, aucun
+de ces modules n'est exécuté. Le module `http` est indépendant de SSH (équipement sans SSH : ne
+définir que `http`).
 
 À la fin de chaque machine, les changements dans `backup/<machine>/` sont commités dans Git avec un message horodaté.
 
@@ -138,6 +144,15 @@ reports = [
 git_repos = [
     "/storage/repos/mon-repo",
     "/storage/projets/*",
+]
+
+# Fichiers à télécharger par HTTP (http://host:http_port/chemin)
+# Sauvegardés dans backup/<machine>/http/<chemin>, réponses JSON réindentées.
+# Chemin absolu vers un fichier : pas de '/' final ni de paramètres '?'.
+http_port = 80               # facultatif, 80 par défaut
+http = [
+    "/cfg.json",
+    "/presets.json",
 ]
 ```
 
