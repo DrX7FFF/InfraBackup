@@ -33,6 +33,9 @@ CONFIG_DIR   = OUTPUT_DIR
 # Clés dont les modules nécessitent SSH (ou l'exécution locale)
 SSH_KEYS = ("include", "secrets", "reports", "tools", "git_repos")
 
+# Erreurs de config non rattachables à une machine, écrites dans OUTPUT_DIR/alertes.txt
+CONFIG_ERRORS: list[str] = []
+
 
 # ---------------------------------------------------------------------------
 # process_machine
@@ -46,7 +49,10 @@ def process_machine(conf_file: Path) -> bool:
         with conf_file.open("rb") as f:
             cfg = tomllib.load(f)
     except tomllib.TOMLDecodeError as e:
-        print(f"[ERROR] {conf_file.name} : fichier TOML invalide — {e}", file=sys.stderr)
+        # 'name' illisible : l'erreur va dans alertes.txt à la racine de OUTPUT_DIR
+        message = f"[ERROR] {conf_file.name} : fichier TOML invalide — {e}"
+        print(message, file=sys.stderr)
+        CONFIG_ERRORS.append(message)
         return False
 
     # Champs obligatoires
@@ -275,6 +281,8 @@ def main() -> None:
 
     for conf_file in conf_files:
         _ = process_machine(conf_file)
+    if not runner.DRY_RUN:
+        (OUTPUT_DIR / "alertes.txt").write_text("".join(m + "\n" for m in CONFIG_ERRORS))
 
     # commit_output()
     notify_pending()
