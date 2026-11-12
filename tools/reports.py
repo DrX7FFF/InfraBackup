@@ -45,7 +45,7 @@ REPORT_CATALOG: dict[str, str] = {
     # Applications
     "docker":       "docker ps --format '{{.Names}}\\t{{.Label \"org.opencontainers.image.version\"}}' | sort",
     "dumpgnome":    "dconf dump /",
-    "gnome-extensions": "gnome-extensions list | LC_ALL=C sort | while read -r u; do gnome-extensions info \"$u\"; echo; done",
+    "gnome-extensions": "gnome-extensions list | LC_ALL=C sort | while read -r u; do gnome-extensions info \"$u\"; echo; done | grep -Ev '^  (État|State):'",
     "codium-extensions": "codium --list-extensions",
     "brave-flags":  "jq -r '.browser.enabled_labs_experiments[]?' ~/.config/BraveSoftware/Brave-Browser/'Local State'",
     "local-bin":    "ls -1 /usr/local/bin",
