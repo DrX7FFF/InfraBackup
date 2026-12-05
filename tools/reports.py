@@ -13,7 +13,7 @@ REPORT_CATALOG: dict[str, str] = {
     # Paquets
     "apt-manual":   "apt-mark showmanual",
     "apt-versions": "dpkg-query -W --showformat='${Package} ${Version}\\n'",
-    "flatpak":      "flatpak list --app --columns=application,name,version",
+    "flatpak":      "flatpak list --app --columns=application,name",
     "snap":         "snap list",
     # Dépôts tiers et paquets installés qui en viennent (section vide = dépôt orphelin)
     "apt-sources": ("dpkg-query -W -f='${Package}\\n' | awk '"
@@ -43,9 +43,9 @@ REPORT_CATALOG: dict[str, str] = {
     "users":        ("getent passwd | awk -F: '$3>=1000 && $3<65534 {print $1}' | while read -r u; do "
                     "echo \"$(getent passwd \"$u\" | cut -d: -f1,3,4,6,7) : $(id -nG \"$u\")\"; done"),
     # Applications
-    "docker":       "docker ps --format '{{.Names}}\\t{{.Label \"org.opencontainers.image.version\"}}' | sort",
+    "docker":       "docker ps --format '{{.Names}}' | sort",
     "dumpgnome":    "dconf dump /",
-    "gnome-extensions": "gnome-extensions list | LC_ALL=C sort | while read -r u; do gnome-extensions info \"$u\"; echo; done | grep -Ev '^  (État|State):'",
+    "gnome-extensions": "gnome-extensions list | LC_ALL=C sort | while read -r u; do gnome-extensions info \"$u\"; echo; done | grep -Ev '^  (État|State|Version):'",
     "codium-extensions": "codium --list-extensions",
     "brave-flags":  "jq -r '.browser.enabled_labs_experiments[]?' ~/.config/BraveSoftware/Brave-Browser/'Local State'",
     "local-bin":    "ls -1 /usr/local/bin",
