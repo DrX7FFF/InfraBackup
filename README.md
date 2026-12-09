@@ -104,11 +104,12 @@ au chemin du dépôt `backup` sur la machine qui exécute l'application.
 | `reports` | `tools/reports.py` — exécute les commandes et sauvegarde la sortie |
 | `git_repos` | `tools/git_watch.py` — vérifie l'état de chaque repo Git |
 | `http` | `tools/http.py` — télécharge les fichiers par HTTP |
+| `tcp` | `tools/tcp.py` — envoie des commandes TCP et sauvegarde les réponses |
 
 Les modules `include`, `secrets`, `reports`, `tools` et `git_repos` nécessitent SSH : si au moins
 une de ces clés est définie, la connexion SSH est vérifiée au préalable et, en cas d'échec, aucun
-de ces modules n'est exécuté. Le module `http` est indépendant de SSH (équipement sans SSH : ne
-définir que `http`).
+de ces modules n'est exécuté. Les modules `http` et `tcp` sont indépendants de SSH (équipement sans SSH : ne
+définir que ceux-là).
 
 À la fin de chaque machine, les changements dans `backup/<machine>/` sont commités dans Git avec un message horodaté.
 
@@ -153,6 +154,13 @@ http_port = 80               # facultatif, 80 par défaut
 http = [
     "/cfg.json",
     "/presets.json",
+]
+
+# Commandes envoyées en TCP (suivies de \n), réponse lue jusqu'à fermeture de la connexion
+# Sauvegardées dans backup/<machine>/tcp/<commande>.txt
+tcp_port = 5000              # obligatoire si tcp est défini
+tcp = [
+    "LIST",
 ]
 ```
 

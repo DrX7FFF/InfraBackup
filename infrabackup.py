@@ -24,6 +24,7 @@ from tools.http import run_http
 from tools.reports import run_reports
 from tools.secrets import run_secrets
 from tools.ssh import check_ssh
+from tools.tcp import run_tcp
 
 SCRIPT_DIR   = Path(__file__).parent
 # OUTPUT_DIR   = SCRIPT_DIR / "output"
@@ -120,6 +121,12 @@ def run_modules(cfg: dict, name: str, host: str, user: str, machine_output: Path
     if http:
         print("[http]")
         run_http(host, cfg.get("http_port", 80), machine_output, http)
+
+    # Module TCP (indépendant de SSH)
+    tcp = cfg.get("tcp", [])
+    if tcp:
+        print("[tcp]")
+        run_tcp(host, cfg["tcp_port"], machine_output, tcp)
 
     return ok
 
